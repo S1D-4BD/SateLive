@@ -5,10 +5,10 @@
 
 # SateLive
 
-Showcasing the North American continent everyday via the Canadian GOES satellite in lossless quality
-
+Showcasing the North American continent every day via the GOES East satellite
+README displays a compressed preview; each original lossless TIFF is archived in [GitHub Releases](https://github.com/S1D-4BD/SateLive/releases)
 
 ## Picture of the day
-![Latest](latest/preview.jpg)    
+![Latest](latest/preview.jpg)
 
 

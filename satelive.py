@@ -1,43 +1,51 @@
-#/usr/bin/env python3
-import re
+#!/usr/bin/env python3
 import shutil
 from pathlib import Path
 from PIL import Image
-from playwright.sync_api import Playwright, sync_playwright, expect
+from playwright.sync_api import sync_playwright
 
 
-def run(playwright: Playwright) -> None:
+def run(playwright):
     browser = playwright.chromium.launch(headless=True)
-    context = browser.new_context()
+    user_agent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+    context = browser.new_context(user_agent=user_agent)
     page = context.new_page()
     base_url = "https://dd.meteo.gc.ca/today/satellite/goes/east/"
-    page.goto(base_url)
-    hrefs = page.eval_on_selector_all("a", "els => els.map(e => e.getAttribute('href'))")
-    hour = max(h for h in hrefs if re.fullmatch(r"\d{2}/", h or ""))
-    page.goto(base_url + hour)
-    hrefs = page.eval_on_selector_all("a", "els => els.map(e => e.getAttribute('href'))")
-    name = max(h for h in hrefs if h and h.endswith("DayCloudType-NightMicrophysics_1km.tif"))
+    hour_folder = "00/"
+    response = page.goto(base_url + hour_folder)
+    if response and response.status >= 400:
+        raise RuntimeError(f"The satellite site returned HTTP {response.status}.")
+
+    links = page.eval_on_selector_all("a", "links => links.map(link => link.getAttribute('href'))")
+    wanted_file_ending = "DayCloudType-NightMicrophysics_1km.tif"
+    image_name = None
+    for link in links:
+        if link and link.endswith(wanted_file_ending):
+            image_name = link
+
+    if image_name is None:
+        raise RuntimeError("No matching satellite image was found in the selected folder.")
+
     with page.expect_download() as download_info:
-        page.get_by_role("link", name=name).click()
+        page.get_by_role("link", name=image_name).click()
     download = download_info.value
 
-    #################3
-    base = Path(__file__).parent
-    data_dir = base / "data"
-    latest_dir = base / "latest"
-    data_dir.mkdir(exist_ok=True)
-    latest_dir.mkdir(exist_ok=True)
+    project_folder = Path(__file__).parent
+    data_folder = project_folder / "data"
+    latest_folder = project_folder / "latest"
+    data_folder.mkdir(exist_ok=True)
+    latest_folder.mkdir(exist_ok=True)
 
-    download.save_as(data_dir / download.suggested_filename)
-    shutil.copyfile(data_dir / download.suggested_filename, latest_dir / "latest.tif")
+    downloaded_file = data_folder / download.suggested_filename
+    download.save_as(downloaded_file)
+    shutil.copyfile(downloaded_file, latest_folder / "latest.tif")
 
     Image.MAX_IMAGE_PIXELS = None
-    img = Image.open(latest_dir / "latest.tif").convert("RGB")
-    img.save(latest_dir / "latest.png")
+    image = Image.open(latest_folder / "latest.tif").convert("RGB")
+    image.save(latest_folder / "latest.png")
 
-    ## need to fix asap 
-    img.thumbnail((2000, 2000))
-    img.save(latest_dir / "preview.jpg", quality=90)
+    image.thumbnail((2000, 2000))
+    image.save(latest_folder / "preview.jpg", quality=90)
 
     context.close()
     browser.close()
