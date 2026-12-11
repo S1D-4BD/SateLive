@@ -31,13 +31,13 @@ jobs:
             git diff --cached --quiet || git commit -m "daily scrape of latest picture done"
             git push
 
-        - name: archive original TIFF in a GitHub Release
+        - name: archive original tiff in a github Release
           env:
             GH_TOKEN: ${{ github.token }}
           run: |
             image_file=$(find data -maxdepth 1 -type f -name '*.tif' -print -quit)
             if [ -z "$image_file" ]; then
-              echo "No TIFF file was downloaded."
+              echo "No tiff file was downloaded"
               exit 1
             fi
 
@@ -47,6 +47,6 @@ jobs:
             else
               gh release create "$release_tag" "$image_file" \
                 --title "$release_tag" \
-                --notes "Lossless GOES-East satellite image."
+                --notes "Lossless GOES-East satellite image"
             fi
 
