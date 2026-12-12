@@ -11,25 +11,25 @@ def run(playwright):
     context = browser.new_context(user_agent=user_agent)
     page = context.new_page()
     base_url = "https://dd.meteo.gc.ca/today/satellite/goes/east/"
-    hour_folder = "00/"
-    response = page.goto(base_url + hour_folder)
+    hour_folder = "17/"
+    response = page.goto(base_url + hour_folder) # utc 17 plus ou moins image frontale pleine
     if response and response.status >= 400:
-        raise RuntimeError(f"The satellite site returned HTTP {response.status}.")
+        raise RuntimeError(f"satellite site returned HTTP {response.status}.")
 
-    links = page.eval_on_selector_all("a", "links => links.map(link => link.getAttribute('href'))")
-    wanted_file_ending = "DayCloudType-NightMicrophysics_1km.tif"
+    links = page.eval_on_selector_all("a", "links => links.map(link => link.getAttribute('href'))") # every single link of the page
+    wanted_file_ending = "DayCloudType-NightMicrophysics_1km.tif" # le nom change everydamn time mais it ends like this , always
     image_name = None
     for link in links:
-        if link and link.endswith(wanted_file_ending):
+        if link and link.endswith(wanted_file_ending): # if the link valid + ends eith MCP go
             image_name = link
 
     if image_name is None:
-        raise RuntimeError("No matching satellite image was found in the selected folder.")
+        raise RuntimeError("No matching satellite image was found")
 
     with page.expect_download() as download_info:
         page.get_by_role("link", name=image_name).click()
     download = download_info.value
-
+    ######
     project_folder = Path(__file__).parent
     data_folder = project_folder / "data"
     latest_folder = project_folder / "latest"
