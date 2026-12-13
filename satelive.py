@@ -29,7 +29,8 @@ def run(playwright):
     with page.expect_download() as download_info:
         page.get_by_role("link", name=image_name).click()
     download = download_info.value
-    ######
+    
+    ######### have to figure out multiple folders pour avoir natural colors aussi
     project_folder = Path(__file__).parent
     data_folder = project_folder / "data"
     latest_folder = project_folder / "latest"
