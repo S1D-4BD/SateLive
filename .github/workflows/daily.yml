@@ -1,52 +1,63 @@
 name: daily satellite fetch
+
 on:
   schedule:
-    - cron: "0 19 * * *"
+    - cron: "17 19 * * *"
   workflow_dispatch:
+
 permissions:
   contents: write
+
 jobs:
   update:
     runs-on: ubuntu-latest
+
     steps:
-        - name: clone code
-          uses: actions/checkout@v4
-        - name: setup python
-          uses: actions/setup-python@v5
-          with:
-            python-version: "3.12"
-        - name: install requirements + dependencies
-          run: |
-            python -m pip install --upgrade pip
-            pip install -r requirements.txt
-            playwright install --with-deps chromium
-        - name: run daily scrape cmd
-          run: |
-            python satelive.py
-        - name: commit newly fetched img
-          run: |
-            git config user.name "github-actions[bot]"
-            git config user.email "github-actions[bot]@users.noreply.github.com"
-            git add latest/preview.jpg
-            git diff --cached --quiet || git commit -m "daily scrape of latest picture done"
-            git push
+      - name: clone code
+        uses: actions/checkout@v4
 
-        - name: archive original tiff in a github Release
-          env:
-            GH_TOKEN: ${{ github.token }}
-          run: |
-            image_file=$(find data -maxdepth 1 -type f -name '*.tif' -print -quit)
-            if [ -z "$image_file" ]; then
-              echo "No tiff file was downloaded"
-              exit 1
-            fi
+      - name: setup python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
 
-            release_tag=$(basename "$image_file" .tif)
-            if gh release view "$release_tag" >/dev/null 2>&1; then
-              gh release upload "$release_tag" "$image_file" --clobber
-            else
-              gh release create "$release_tag" "$image_file" \
-                --title "$release_tag" \
-                --notes "Lossless GOES-East satellite image"
-            fi
+      - name: install requirements + dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          playwright install --with-deps chromium
 
+      - name: run daily scrape cmd
+        run: |
+          echo "Trigger: ${{ github.event_name }}"
+          date -u
+          python satelive.py
+
+      - name: commit newly fetched img
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add latest/preview.jpg
+          git diff --cached --quiet || git commit -m "daily scrape of latest picture done"
+          git push
+
+      - name: archive original tiff in a github Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          image_file=$(find data -maxdepth 1 -type f -name '*.tif' -print -quit)
+
+          if [ -z "$image_file" ]; then
+            echo "No tiff file was downloaded"
+            exit 1
+          fi
+
+          release_tag=$(basename "$image_file" .tif)
+
+          if gh release view "$release_tag" >/dev/null 2>&1; then
+            gh release upload "$release_tag" "$image_file" --clobber
+          else
+            gh release create "$release_tag" "$image_file" \
+              --title "$release_tag" \
+              --notes "Lossless GOES-East satellite image"
+          fi
