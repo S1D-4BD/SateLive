@@ -5,10 +5,24 @@
 
 # SateLive
 
-Showcasing the North American continent every day via the GOES East satellite
-README displays a compressed preview; each original lossless TIFF is archived in [GitHub Releases](https://github.com/S1D-4BD/SateLive/releases)
+Showcasing the Americas via the GOES East satellite, original TIFFs and their metadata are archived in [GitHub Releases](https://github.com/S1D-4BD/SateLive/releases)
 
 ## Picture of the day
-![Latest](latest/preview.jpg)
+<!-- satellite-image:start -->
+![GOES East cloud type and nighttime microphysics imagery over the Americas, 28 Dec 2026, 17:50 UTC](images/goes-2026-12-28.webp)
+
+Colours indicate cloud properties, including cloud type and phase; their interpretation differs between day and night
+
+[Download original TIFF (27.7 MiB)](https://github.com/S1D-4BD/SateLive/releases/download/20261228T1750Z_MSC_GOES-East_DayCloudType-NightMicrophysics_1km/20261228T1750Z_MSC_GOES-East_DayCloudType-NightMicrophysics_1km.tif) | [Metadata and checksum](images/2026-12-28.json) | [Source](https://dd.meteo.gc.ca/20261228/WXO-DD/satellite/goes/east/17/20261228T1750Z_MSC_GOES-East_DayCloudType-NightMicrophysics_1km.tif)
+<!-- satellite-image:end -->
+
+## Publishing
+
+
+For local development, install `requirements.txt` and Chromium with `playwright install chromium`, run tests with `python -m unittest`
+
+`python satelive.py prepare` stages a download in `data/staging/`; publishing it locally with `python satelive.py publish` assumes the TIFF release already exists
+
+Edit `page_template.html` to change the page layout or CSS. The script regenerates `index.html` from this template when publishing, so changes made only to `index.html` will be replaced.
 
 

@@ -2,3 +2,9 @@
 data/
 latest/latest.tif
 latest/latest.png
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+test_satelive.py
+_headers

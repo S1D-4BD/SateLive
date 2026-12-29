@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: daily-satellite-publish
+  cancel-in-progress: false
+
 jobs:
   update:
     runs-on: ubuntu-latest
@@ -27,37 +31,70 @@ jobs:
           pip install -r requirements.txt
           playwright install --with-deps chromium
 
-      - name: run daily scrape cmd
+      - name: prepare image and metadata
         run: |
           echo "Trigger: ${{ github.event_name }}"
           date -u
-          python satelive.py
+          python satelive.py prepare
 
-      - name: commit newly fetched img
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add latest/preview.jpg
-          git diff --cached --quiet || git commit -m "daily scrape of latest picture done"
-          git push
-
-      - name: archive original tiff in a github Release
+      - name: archive original TIFF and metadata
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          image_file=$(find data -maxdepth 1 -type f -name '*.tif' -print -quit)
-
-          if [ -z "$image_file" ]; then
-            echo "No tiff file was downloaded"
-            exit 1
-          fi
-
-          release_tag=$(basename "$image_file" .tif)
+          image_name=$(python -c 'import json; print(json.load(open("data/staging/current.json"))["original_filename"])')
+          image_file="data/staging/$image_name"
+          release_tag="${image_name%.tif}"
+          capture_date=$(python -c 'import json; print(json.load(open("data/staging/current.json"))["capture_time_utc"][:10])')
+          metadata_file="data/staging/$capture_date.json"
 
           if gh release view "$release_tag" >/dev/null 2>&1; then
-            gh release upload "$release_tag" "$image_file" --clobber
+            mkdir -p "$RUNNER_TEMP/existing-release"
+            gh release download "$release_tag" --pattern "$image_name" --dir "$RUNNER_TEMP/existing-release"
+            test "$(sha256sum "$image_file" | cut -d' ' -f1)" = "$(sha256sum "$RUNNER_TEMP/existing-release/$image_name" | cut -d' ' -f1)"
+            if gh release download "$release_tag" --pattern "$capture_date.json" --dir "$RUNNER_TEMP/existing-release"; then
+              cmp "$metadata_file" "$RUNNER_TEMP/existing-release/$capture_date.json"
+            else
+              gh release upload "$release_tag" "$metadata_file"
+            fi
           else
-            gh release create "$release_tag" "$image_file" \
+            gh release create "$release_tag" "$image_file" "$metadata_file" \
               --title "$release_tag" \
-              --notes "Lossless GOES-East satellite image"
+              --notes "Lossless GOES East satellite image and provenance metadata"
           fi
+
+      - name: publish preview and page
+        id: publish
+        run: python satelive.py publish
+
+      - name: publish failure status
+        id: failure_status
+        if: failure()
+        run: |
+          if git cat-file -e HEAD:latest/current.json 2>/dev/null; then
+            git show HEAD:latest/current.json > latest/current.json
+          else
+            rm -f latest/current.json
+          fi
+          python satelive.py fail --reason "Daily GitHub Actions job failed; see workflow logs"
+
+      - name: commit page changes
+        id: commit
+        if: always() && (steps.publish.outcome == 'success' || steps.failure_status.outcome == 'success')
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add README.md index.html
+          if [ "${{ steps.publish.outcome }}" = "success" ]; then
+            git add images/ latest/current.json
+          fi
+          git diff --cached --quiet || git commit -m "Update satellite image status"
+          git push
+
+      - name: retain run log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: satellite-run-log
+          path: data/run.log
+          if-no-files-found: warn
+          retention-days: 30
