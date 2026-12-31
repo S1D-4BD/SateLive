@@ -9,11 +9,11 @@ Showcasing the Americas via the GOES East satellite, original TIFFs and their me
 
 ## Picture of the day
 <!-- satellite-image:start -->
-![GOES East cloud type and nighttime microphysics imagery over the Americas, 29 Dec 2026, 17:50 UTC](images/goes-2026-12-29.webp)
+![GOES East cloud type and nighttime microphysics imagery over the Americas, 30 Dec 2026, 17:50 UTC](images/goes-2026-12-30.webp)
 
 Colours indicate cloud properties, including cloud type and phase; their interpretation differs between day and night.
 
-[Download original TIFF (28.0 MiB)](https://github.com/S1D-4BD/SateLive/releases/download/20261229T1750Z_MSC_GOES-East_DayCloudType-NightMicrophysics_1km/20261229T1750Z_MSC_GOES-East_DayCloudType-NightMicrophysics_1km.tif) | [Metadata and checksum](images/2026-12-29.json) | [Source](https://dd.meteo.gc.ca/20261229/WXO-DD/satellite/goes/east/17/20261229T1750Z_MSC_GOES-East_DayCloudType-NightMicrophysics_1km.tif)
+[Download original TIFF (28.0 MiB)](https://github.com/S1D-4BD/SateLive/releases/download/20261230T1750Z_MSC_GOES-East_DayCloudType-NightMicrophysics_1km/20261230T1750Z_MSC_GOES-East_DayCloudType-NightMicrophysics_1km.tif) | [Metadata and checksum](images/2026-12-30.json) | [Source](https://dd.meteo.gc.ca/20261230/WXO-DD/satellite/goes/east/17/20261230T1750Z_MSC_GOES-East_DayCloudType-NightMicrophysics_1km.tif)
 <!-- satellite-image:end -->
 
 ## Publishing
