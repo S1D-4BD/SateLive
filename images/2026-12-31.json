@@ -1,0 +1,11 @@
+{
+  "satellite": "GOES East",
+  "product": "Day Cloud Type / Nighttime Microphysics",
+  "capture_time_utc": "2026-12-31T17:50:00Z",
+  "source_url": "https://dd.meteo.gc.ca/20261231/WXO-DD/satellite/goes/east/17/20261231T1750Z_MSC_GOES-East_DayCloudType-NightMicrophysics_1km.tif",
+  "file_size_bytes": 29363801,
+  "sha256": "0edfcd28020d96ecc2f25b63a1b0c2c7ad0b20d3150fc94995d7b2d8c8680006",
+  "original_filename": "20261231T1750Z_MSC_GOES-East_DayCloudType-NightMicrophysics_1km.tif",
+  "original_download_url": "https://github.com/S1D-4BD/SateLive/releases/download/20261231T1750Z_MSC_GOES-East_DayCloudType-NightMicrophysics_1km/20261231T1750Z_MSC_GOES-East_DayCloudType-NightMicrophysics_1km.tif",
+  "preview_filename": "goes-2026-12-31.webp"
+}
